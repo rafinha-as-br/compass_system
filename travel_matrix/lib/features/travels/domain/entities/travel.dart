@@ -55,6 +55,11 @@ class Travel {
   final String travelName;
   /// Travel status
   TravelStatus travelStatus;
+  /// Whether the agent has explicitly confirmed "Preparar viagem". Distinct
+  /// from [travelStatus]: [TravelStatus.itineraryCreated] advances
+  /// automatically as soon as an itinerary exists, while [prepared] only
+  /// flips via that explicit confirmation (CPS-166).
+  bool prepared;
   /// Route plan for the travel
   final RoutePlan routePlan;
   /// Itinerary for the travel
@@ -63,6 +68,11 @@ class Travel {
   final List<Person> participantsList;
   /// Travel events log list, these events are done by the Client user
   final List<TravelEvent>? eventsLog;
+  /// Free-text note from the client to the agent, scoped to the whole trip.
+  /// Set once at creation in RouteCraft — never edited here, but must be
+  /// round-tripped on every [Travel] update (e.g. [CrudTravelUseCases.markAsReady])
+  /// or a full-object PUT silently wipes it.
+  final String? observations;
 
 
   Travel({
@@ -73,8 +83,10 @@ class Travel {
     required this.routePlan,
     required this.participantsList,
     required this.travelStatus,
+    this.prepared = false,
     this.itinerary,
     this.eventsLog,
+    this.observations,
   });
 
 }

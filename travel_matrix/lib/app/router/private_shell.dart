@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:travel_matrix/app/router/app_routes.dart';
 import 'package:travel_matrix/app/router/private_shell_scaffold.dart';
 import 'package:travel_matrix/features/account/presentation/pages/account_page.dart';
+import 'package:travel_matrix/features/company/presentation/controllers/company_dashboard_controller.dart';
+import 'package:travel_matrix/features/company/presentation/pages/company_dashboard_page.dart';
+import 'package:travel_matrix/features/company/presentation/pages/invite_agent_page.dart';
 import 'package:travel_matrix/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:travel_matrix/features/travels/presentation/pages/travels_dashboard_page.dart';
 import 'package:travel_matrix/features/users/presentation/pages/users_dashboard_page.dart';
@@ -42,20 +45,6 @@ final privateShellRoute = StatefulShellRoute.indexedStack(
         path: AppRoutes.travels,
         builder: (context, state) => const TravelsDashboardPage(),
         routes: [
-          GoRoute(
-            path: AppRoutes.travelCreate,
-            builder: (context, state) {
-              final extra = state.extra as Map<String, dynamic>?;
-              final controller = extra?['controller'] as TravelsController?;
-              if (controller == null) {
-                return const TravelsDashboardPage();
-              }
-              return ChangeNotifierProvider<TravelsController>.value(
-                value: controller,
-                child: const TravelCreationPage(),
-              );
-            },
-          ),
           GoRoute(
             path: AppRoutes.travelView,
             builder: (context, state) {
@@ -184,13 +173,58 @@ final privateShellRoute = StatefulShellRoute.indexedStack(
                   return EditUserPage(user: user);
                 },
               ),
+              GoRoute(
+                path: AppRoutes.userTravelCreate,
+                redirect: (context, state) {
+                  final extra = state.extra as Map<String, dynamic>?;
+                  if (extra?['clientId'] == null) {
+                    final userId = state.pathParameters['id']!;
+                    return _userPath(userId);
+                  }
+                  return null;
+                },
+                builder: (context, state) {
+                  final extra = state.extra as Map<String, dynamic>;
+                  return ChangeNotifierProvider<TravelsController>(
+                    create: (_) => TravelsController(),
+                    child: TravelCreationPage(
+                      clientId: extra['clientId'] as String,
+                      clientName: extra['clientName'] as String,
+                    ),
+                  );
+                },
+              ),
             ],
           ),
         ],
       ),
     ]),
 
-    // Branch 3: Settings / Account
+    // Branch 3: Company (módulo company — Painel da Empresa + Convidar Agente)
+    StatefulShellBranch(routes: [
+      GoRoute(
+        path: AppRoutes.company,
+        builder: (context, state) => const CompanyDashboardPage(),
+        routes: [
+          GoRoute(
+            path: AppRoutes.companyInvite,
+            builder: (context, state) {
+              final extra = state.extra;
+              final controller = extra is Map ? extra['controller'] : null;
+              // Deep link/refresh sem o controller do Painel: cai no Painel,
+              // que é de onde o convite parte (mesmo padrão de /users/create).
+              if (controller is! CompanyDashboardController) return const CompanyDashboardPage();
+              return ChangeNotifierProvider<CompanyDashboardController>.value(
+                value: controller,
+                child: const InviteAgentPage(),
+              );
+            },
+          ),
+        ],
+      ),
+    ]),
+
+    // Branch 4: Settings / Account
     StatefulShellBranch(routes: [
       GoRoute(
         path: AppRoutes.account,

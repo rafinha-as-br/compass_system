@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:travel_matrix/features/travels/presentation/models/view_models/itinerary_steps_view_models.dart';
+import 'package:travel_matrix/l10n/app_localizations.dart';
 import 'package:travel_matrix/shared/widgets/text_fields.dart';
 import 'field_state.dart';
 
@@ -64,11 +65,11 @@ class _StopFormWidgetState extends State<StopFormWidget> {
     super.dispose();
   }
 
-  FieldState<String> _validateRequiredField(String value) {
+  FieldState<String> _validateRequiredField(BuildContext context, String value) {
     if (value.trim().isEmpty) {
       return FieldState(
         value: value,
-        error: 'Field cannot be empty',
+        error: AppLocalizations.of(context)!.fieldRequiredError,
         isTouched: true,
       );
     }
@@ -76,7 +77,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
   }
 
   void _onNameChanged(String value) {
-    final validatedField = _validateRequiredField(value);
+    final validatedField = _validateRequiredField(context, value);
     setState(() {
       _formState = _formState.copyWith(name: validatedField);
     });
@@ -130,6 +131,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -140,7 +142,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CustomFormField.text(
-            label: 'Stop Name',
+            label: l10n.stopNameLabel,
             enabled: true,
             controller: _nameCtrl,
             errorText: _formState.name.isTouched ? _formState.name.error : null,
@@ -148,7 +150,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
           ),
           const SizedBox(height: 12),
           CustomFormField.text(
-            label: 'Description',
+            label: l10n.descriptionLabel,
             enabled: true,
             controller: _descCtrl,
             errorText: _formState.description.isTouched
@@ -161,7 +163,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
             children: [
               Expanded(
                 child: CustomFormField.text(
-                  label: 'Add Experience',
+                  label: l10n.addExperienceLabel,
                   enabled: true,
                   controller: _experienceCtrl,
                   onChanged: (_) {},
@@ -172,6 +174,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
                 onPressed: _addExperience,
                 icon: const Icon(Icons.add_circle),
                 color: theme.colorScheme.secondary,
+                tooltip: AppLocalizations.of(context)!.addExperienceTooltip,
               ),
             ],
           ),
@@ -191,7 +194,7 @@ class _StopFormWidgetState extends State<StopFormWidget> {
           OutlinedButton.icon(
             onPressed: widget.onDelete,
             icon: const Icon(Icons.delete),
-            label: const Text('Delete Step'),
+            label: Text(AppLocalizations.of(context)!.deleteStep),
           ),
         ],
       ),

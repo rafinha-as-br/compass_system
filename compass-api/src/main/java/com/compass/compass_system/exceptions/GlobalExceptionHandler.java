@@ -1,12 +1,14 @@
 package com.compass.compass_system.exceptions;
 
 import com.compass.compass_system.dto.ErrorResponse;
+import com.compass.compass_system.places.PlaceProviderUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Handler global de exceções. Captura erros em TODOS os controllers
@@ -59,6 +61,19 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Trata erros de permissão (usuário autenticado, mas sem acesso à operação).
+     */
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                "Acesso negado",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    /**
      * Trata erros de regra de negócio (ex: email já cadastrado).
      */
     @ExceptionHandler(BusinessException.class)
@@ -69,6 +84,36 @@ public class GlobalExceptionHandler {
                 ex.getMessage()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    /**
+     * Trata indisponibilidade de provedor externo (ex.: Nominatim fora do
+     * ar) com um status distinto de "sem resultados", para o app saber
+     * degradar para texto livre em vez de travar o formulário.
+     */
+    @ExceptionHandler(PlaceProviderUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handlePlaceProviderUnavailable(PlaceProviderUnavailableException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                "Serviço de geocodificação indisponível",
+                ex.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    /**
+     * Trata requisição a uma rota sem mapeamento (Spring tenta resolvê-la como
+     * recurso estático e lança NoResourceFoundException). Sem este handler cairia
+     * no handler genérico e viraria 500.
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException ex) {
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Recurso não encontrado",
+                "A rota solicitada não existe."
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
     /**

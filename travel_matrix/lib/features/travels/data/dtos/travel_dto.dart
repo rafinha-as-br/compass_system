@@ -20,6 +20,10 @@ class TravelDTO {
   /// Travel status
   final String travelStatus;
 
+  /// Whether the agent has explicitly confirmed "Preparar viagem" — see
+  /// [Travel.prepared].
+  final bool prepared;
+
   /// Route plan back end id for the travel
   final RoutePlanDTO routePlan;
 
@@ -31,6 +35,11 @@ class TravelDTO {
   /// Travel events DTO list
   final List<TravelEventDTO>? eventsLog;
 
+  /// Free-text note from the client to the agent — read-only here, but
+  /// still carried through every field so a full-object update (e.g.
+  /// [CrudTravelUseCases.markAsReady]) doesn't silently wipe it.
+  final String? observations;
+
   TravelDTO({
     required this.id,
     required this.clientName,
@@ -38,8 +47,10 @@ class TravelDTO {
     required this.travelStatus,
     required this.routePlan,
     required this.participants,
+    this.prepared = false,
     this.eventsLog,
     this.itinerary,
+    this.observations,
   });
 
   /// From json factory constructor
@@ -52,6 +63,7 @@ class TravelDTO {
       travelName: json[TravelApiFields.travelName]?.toString() ?? '',
       travelStatus:
           json[TravelApiFields.travelStatus]?.toString() ?? 'route_created',
+      prepared: json[TravelApiFields.prepared] as bool? ?? false,
       routePlan: RoutePlanDTO.fromJson(routePlan ?? const <String, dynamic>{}),
       participants:
           (json[TravelApiFields.participants] as List<dynamic>?)
@@ -67,6 +79,7 @@ class TravelDTO {
           : ItineraryDTO.fromJson(
               json[TravelApiFields.itinerary] as Map<String, dynamic>,
             ),
+      observations: json[TravelApiFields.observations]?.toString(),
     );
   }
 
@@ -77,12 +90,14 @@ class TravelDTO {
       TravelApiFields.client: clientName,
       TravelApiFields.travelName: travelName,
       TravelApiFields.travelStatus: travelStatus,
+      TravelApiFields.prepared: prepared,
       TravelApiFields.routePlan: routePlan.toJson(),
       TravelApiFields.itinerary: itinerary?.toJson(),
       TravelApiFields.participants: participants
           .map((x) => x.toJson())
           .toList(),
       TravelApiFields.events: eventsLog?.map((x) => x.toJson()).toList(),
+      TravelApiFields.observations: observations,
     };
   }
 
@@ -96,8 +111,10 @@ class TravelDTO {
       routePlan: routePlan.toDomain(),
       participantsList: participants.map((x) => x.toDomain()).toList(),
       travelStatus: TravelStatus.fromApiValue(travelStatus),
+      prepared: prepared,
       eventsLog: eventsLog?.map((x) => x.toDomain()).toList(),
       itinerary: itinerary?.toDomain(),
+      observations: observations,
     );
   }
 
@@ -108,6 +125,7 @@ class TravelDTO {
       clientName: travel.clientName,
       travelName: travel.travelName,
       travelStatus: travel.travelStatus.toApiValue(),
+      prepared: travel.prepared,
       routePlan: RoutePlanDTO.fromDomain(routePlan: travel.routePlan),
       participants: travel.participantsList
           .map((x) => PersonDTO.fromDomain(person: x))
@@ -118,6 +136,7 @@ class TravelDTO {
       itinerary: travel.itinerary == null
           ? null
           : ItineraryDTO.fromDomain(itinerary: travel.itinerary!),
+      observations: travel.observations,
     );
   }
 }
@@ -136,11 +155,19 @@ class PersonDTO {
   /// Person sex
   final String sex;
 
+  /// Character index in the avatar catalog, null when none was chosen
+  final int? avatarIndex;
+
+  /// Free-text note about the person, null when there is none
+  final String? note;
+
   PersonDTO({
     required this.id,
     required this.name,
     required this.age,
     required this.sex,
+    this.avatarIndex,
+    this.note,
   });
 
   Map<String, dynamic> toJson() {
@@ -149,6 +176,8 @@ class PersonDTO {
       PersonApiFields.name: name,
       PersonApiFields.age: age,
       PersonApiFields.sex: sex,
+      PersonApiFields.avatarIndex: avatarIndex,
+      PersonApiFields.note: note,
     };
   }
 
@@ -158,6 +187,8 @@ class PersonDTO {
       name: json[PersonApiFields.name]?.toString() ?? '',
       age: json[PersonApiFields.age]?.toString() ?? '',
       sex: json[PersonApiFields.sex]?.toString() ?? '',
+      avatarIndex: int.tryParse(json[PersonApiFields.avatarIndex]?.toString() ?? ''),
+      note: json[PersonApiFields.note]?.toString(),
     );
   }
 
@@ -169,6 +200,8 @@ class PersonDTO {
       name: name,
       age: age,
       sex: sex,
+      avatarIndex: avatarIndex,
+      note: note,
     );
   }
 
@@ -179,6 +212,8 @@ class PersonDTO {
       name: person.name,
       age: person.age,
       sex: person.sex,
+      avatarIndex: person.avatarIndex,
+      note: person.note,
     );
   }
 }

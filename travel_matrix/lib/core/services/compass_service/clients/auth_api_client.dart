@@ -17,14 +17,39 @@ class AuthApiClient {
     return _instance!;
   }
 
+  /// Travel Matrix só é usado por Agentes — o backend rejeita o login de um
+  /// Cliente com credenciais válidas através do parâmetro `expectedUserType`.
   Future<Map<String, dynamic>> login(String email, String password) async {
     return HttpApiClient.instance.post('', ApiEndpoints.login, {
       'email': email,
       'password': password,
+      'expectedUserType': 'AGENTE',
     });
   }
 
-  Future<Map<String, dynamic>> register(Map<String, dynamic> userData) async {
-    return HttpApiClient.instance.post('', ApiEndpoints.register, userData);
+  Future<Map<String, dynamic>> requestPasswordReset(String email) async {
+    return HttpApiClient.instance.post('', ApiEndpoints.forgotPassword, {
+      'email': email,
+    });
+  }
+
+  /// Troca a senha do agente autenticado. É o único endpoint liberado enquanto
+  /// a troca obrigatória está pendente.
+  Future<Map<String, dynamic>> changePassword(
+    String token,
+    String currentPassword,
+    String newPassword,
+  ) async {
+    return HttpApiClient.instance.put(token, ApiEndpoints.agentPassword, {
+      'currentPassword': currentPassword,
+      'newPassword': newPassword,
+    });
+  }
+
+  Future<Map<String, dynamic>> resetPassword(String token, String newPassword) async {
+    return HttpApiClient.instance.post('', ApiEndpoints.resetPassword, {
+      'token': token,
+      'novaSenha': newPassword,
+    });
   }
 }

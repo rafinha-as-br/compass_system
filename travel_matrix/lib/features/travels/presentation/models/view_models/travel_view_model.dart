@@ -1,8 +1,12 @@
 
 
+import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import 'package:travel_matrix/features/travels/domain/entities/person.dart';
 import 'package:travel_matrix/features/travels/presentation/models/view_models/route_view_model.dart';
 import 'package:travel_matrix/features/travels/presentation/models/view_models/travel_event_view_model.dart';
+import 'package:travel_matrix/l10n/app_localizations.dart';
+import 'package:travel_matrix/shared/theme/app_theme.dart';
 
 import '../../../domain/entities/travel.dart';
 import 'itinerary_view_model.dart';
@@ -53,6 +57,58 @@ enum TravelStatusViewModel {
   }
 }
 
+/// Shared status→color/label/support-line presentation for
+/// [TravelStatusViewModel] — reused by the app bar chip and by the
+/// Overview tab's status card so the two mappings never drift apart.
+extension TravelStatusPresentation on TravelStatusViewModel {
+  /// Base color for the status — always applied at 12% alpha for chip/icon
+  /// backgrounds, matching the pattern already used across the app (the
+  /// solid *Container [ColorScheme] tokens are undefined here, so they
+  /// silently fall back to the full-strength color).
+  Color color(ThemeData theme) {
+    switch (this) {
+      case TravelStatusViewModel.notReady:
+        return theme.semanticColors.warning;
+      case TravelStatusViewModel.ready:
+        return theme.semanticColors.success;
+      case TravelStatusViewModel.inProgress:
+        return theme.colorScheme.primary;
+      case TravelStatusViewModel.completed:
+        return theme.colorScheme.secondary;
+    }
+  }
+
+  /// Localized label for the Overview tab's status card — distinct from
+  /// [TravelViewModel.statusString], which is not localized and keeps
+  /// powering the existing app bar chip unchanged.
+  String label(AppLocalizations l10n) {
+    switch (this) {
+      case TravelStatusViewModel.notReady:
+        return l10n.travelStatusNotReadyLabel;
+      case TravelStatusViewModel.ready:
+        return l10n.travelStatusReadyLabel;
+      case TravelStatusViewModel.inProgress:
+        return l10n.travelStatusInProgressLabel;
+      case TravelStatusViewModel.completed:
+        return l10n.travelStatusCompletedLabel;
+    }
+  }
+
+  /// Localized support line for the Overview tab's status card.
+  String supportLine(AppLocalizations l10n) {
+    switch (this) {
+      case TravelStatusViewModel.notReady:
+        return l10n.travelStatusNotReadySupportLine;
+      case TravelStatusViewModel.ready:
+        return l10n.travelStatusReadySupportLine;
+      case TravelStatusViewModel.inProgress:
+        return l10n.travelStatusInProgressSupportLine;
+      case TravelStatusViewModel.completed:
+        return l10n.travelStatusCompletedSupportLine;
+    }
+  }
+}
+
 
 /// Travel view model class, used to represent a [Travel] on the UI
 class TravelViewModel{
@@ -61,23 +117,45 @@ class TravelViewModel{
   final String localId;
   final String clientName;
   final String travelTitle;
-  final TravelStatusViewModel status;
+  /// Raw domain status — advances to [TravelStatus.itineraryCreated]
+  /// automatically as soon as an itinerary exists (backend behavior,
+  /// unchanged), independent of [prepared]. Use [status] for display.
+  final TravelStatus travelStatus;
   final RoutePlanViewModel route;
   final ItineraryViewModel? itinerary;
   final List<PersonViewModel> participants;
   final List<TravelEventViewModel>? events;
+  /// Free-text note from the client to the agent — read-only, but still
+  /// carried through so [toDomain] never drops it on a full-object update.
+  final String? observations;
+  /// Whether the agent has explicitly confirmed "Preparar viagem" — see
+  /// [Travel.prepared]. Carried through so [toDomain] never drops it.
+  final bool prepared;
 
+  /// Display status: [travelStatus] alone stops being enough to mean
+  /// "ready" once itinerary creation started auto-advancing it — the trip
+  /// only shows as Ready once the agent explicitly confirms "Preparar
+  /// viagem" (CPS-166). Computed from [travelStatus]/[prepared] instead of
+  /// stored, so it can never drift out of sync with either.
+  TravelStatusViewModel get status {
+    final domainStatus = TravelStatusViewModel.fromDomain(travelStatus);
+    return domainStatus == TravelStatusViewModel.ready && !prepared
+        ? TravelStatusViewModel.notReady
+        : domainStatus;
+  }
 
   TravelViewModel({
     required this.backEndId,
     required this.localId,
     required this.clientName,
     required this.travelTitle,
-    required this.status,
+    required this.travelStatus,
     required this.route,
     required this.participants,
     required this.events,
     this.itinerary,
+    this.observations,
+    this.prepared = false,
   });
 
   /// Factory constructor from domain model
@@ -87,12 +165,13 @@ class TravelViewModel{
       localId: travel.domainId,
       clientName: travel.clientName,
       travelTitle: travel.travelName,
-      status: TravelStatusViewModel.fromDomain(travel.travelStatus),
+      travelStatus: travel.travelStatus,
       route: RoutePlanViewModel.fromDomain(travel.routePlan),
       participants: travel.participantsList.map((x) => PersonViewModel.fromDomain(x)).toList(),
       events: travel.eventsLog?.map((x) => TravelEventViewModel.fromDomain(x)).toList(),
       itinerary: travel.itinerary == null ? null : ItineraryViewModel.fromDomain(travel.itinerary!),
-
+      observations: travel.observations,
+      prepared: travel.prepared,
     );
   }
 
@@ -105,9 +184,11 @@ class TravelViewModel{
       travelName: travelTitle,
       routePlan: route.toDomain(),
       participantsList: participants.map((x) => x.toDomain()).toList(),
-      travelStatus: status.toDomain(),
+      travelStatus: travelStatus,
+      prepared: prepared,
       itinerary: itinerary?.toDomain(),
       eventsLog: events?.map((x) => x.toDomain()).toList(),
+      observations: observations,
     );
   }
 
@@ -124,6 +205,27 @@ class TravelViewModel{
     }
   }
 
+  /// Returns a copy with the given fields replaced — used after a
+  /// sub-resource mutation (e.g. participants) that only returns that
+  /// piece back from the API, not the whole [Travel].
+  TravelViewModel copyWith({
+    List<PersonViewModel>? participants,
+  }) {
+    return TravelViewModel(
+      backEndId: backEndId,
+      localId: localId,
+      clientName: clientName,
+      travelTitle: travelTitle,
+      travelStatus: travelStatus,
+      route: route,
+      participants: participants ?? this.participants,
+      events: events,
+      itinerary: itinerary,
+      observations: observations,
+      prepared: prepared,
+    );
+  }
+
 }
 
 /// Person view model class, used to represent a [Person] on the UI
@@ -134,6 +236,10 @@ class PersonViewModel{
   final String name;
   final String age;
   final String sex;
+  /// Character index in the avatar catalog, null when none was chosen
+  final int? avatarIndex;
+  /// Free-text note written by the agent, null when there is none
+  final String? note;
 
   PersonViewModel({
     required this.backEndId,
@@ -141,6 +247,8 @@ class PersonViewModel{
     required this.name,
     required this.age,
     required this.sex,
+    this.avatarIndex,
+    this.note,
   });
 
   /// To domain mapper method
@@ -151,6 +259,8 @@ class PersonViewModel{
       name: name,
       age: age,
       sex: sex,
+      avatarIndex: avatarIndex,
+      note: note,
     );
   }
 
@@ -164,6 +274,8 @@ class PersonViewModel{
       name: person.name,
       age: person.age,
       sex: person.sex,
+      avatarIndex: person.avatarIndex,
+      note: person.note,
     );
   }
 
@@ -171,19 +283,50 @@ class PersonViewModel{
   factory PersonViewModel.fromLocal(
       String name,
       String age,
-      String sex,
-    ){
+      String sex, {
+      int? avatarIndex,
+    }){
     return PersonViewModel(
       backEndId: null,
-      localId: name,
+      // Uuid, not `name` — matches RoutePlanViewModel/InterestPointViewModel's
+      // own `fromLocal` convention. Two participants can share the same
+      // name, and [id] is used to tell list items apart (e.g. on removal).
+      localId: const Uuid().v4(),
       name: name,
       age: age,
       sex: sex,
+      avatarIndex: avatarIndex,
     );
   }
 
   /// Provides the local ID for UI reference
   String get id => localId;
 
+  /// Copy of this person with the character at [avatarIndex]
+  PersonViewModel withAvatarIndex(int avatarIndex) {
+    return PersonViewModel(
+      backEndId: backEndId,
+      localId: localId,
+      name: name,
+      age: age,
+      sex: sex,
+      avatarIndex: avatarIndex,
+      note: note,
+    );
+  }
+
+  /// Copy of this person carrying [note]; blank text means no note
+  PersonViewModel withNote(String note) {
+    final trimmed = note.trim();
+    return PersonViewModel(
+      backEndId: backEndId,
+      localId: localId,
+      name: name,
+      age: age,
+      sex: sex,
+      avatarIndex: avatarIndex,
+      note: trimmed.isEmpty ? null : trimmed,
+    );
+  }
 
 }

@@ -2,20 +2,73 @@
   "@@locale": "en",
 
   "appTitle": "RouteCraft",
+  "appBrandSubtitle": "Compass System",
+  "splashCheckingSession": "Checking session…",
 
-  "loginTitle": "RouteCraft Login",
+  "loginTitle": "Welcome back",
   "loginEmailLabel": "Email",
+  "loginEmailHint": "you@email.com",
   "loginPasswordLabel": "Password",
   "loginButton": "LOGIN",
   "loginEmailRequired": "Enter email",
   "loginPasswordRequired": "Enter password",
   "loginAccessDenied": "Access denied. Only Clients can access RouteCraft.",
   "loginError": "An error occurred during login.",
+  "loginNoAccountFooter": "Don't have an account? Talk to your agent",
+  "loginShowPassword": "Show password",
+  "loginHidePassword": "Hide password",
+
+  "forgotPasswordLink": "Forgot password?",
+  "forgotPasswordTitle": "Reset your password",
+  "forgotPasswordSubtitle": "Enter your email and we'll send you a code to reset your password.",
+  "forgotPasswordSubmitButton": "SEND CODE",
+  "forgotPasswordConfirmation": "If this email is registered, you will receive a code to reset your password.",
+  "resetPasswordTitle": "Enter your code",
+  "resetPasswordSubtitle": "Enter the code you received by email and choose a new password.",
+  "resetPasswordTokenLabel": "Code",
+  "resetPasswordTokenRequired": "Enter the code",
+  "resetPasswordNewPasswordLabel": "New password",
+  "resetPasswordNewPasswordRequired": "Enter a new password",
+  "resetPasswordSubmitButton": "RESET PASSWORD",
+  "resetPasswordSuccess": "Password reset successfully. You can now log in.",
 
   "homeTitle": "RouteCraft Home",
   "createRouteNav": "Create a Route",
   "visualizeRoutesNav": "Visualize Routes & Itineraries",
   "accountSettingsNav": "User Account & Settings",
+  "homeGreeting": "Hello, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "homeSectionInProgress": "In progress",
+  "homeEmptyMessage": "Describe the trip you want to take and your agent will build the itinerary.",
+  "homeEmptyCta": "Create my first route",
+  "homeNoRoutesTitle": "No routes yet",
+  "homeNoRoutesMessage": "Create your first route to start traveling.",
+  "homeNoTripInProgressTitle": "No trip in progress",
+  "homeNoTripInProgressMessage": "Your upcoming trips are in the Trips tab.",
+  "homeCreateRouteCta": "Create route",
+  "homeSeeMyTripsLink": "See my trips",
+
+  "networkErrorTitle": "Couldn't load this",
+  "networkErrorMessage": "Check your connection and try again.",
+  "networkErrorRetryCta": "Try again",
+  "offlineBannerLabel": "Offline · data from {date}",
+  "@offlineBannerLabel": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "homeNavLabel": "Home",
+  "travelsNavLabel": "Travels",
+  "accountNavLabel": "Account",
+
+  "travelsSearchHint": "Search by name",
+  "travelsFilterAll": "All",
+  "travelsNoResultsMessage": "No travels match your search.",
 
   "createRouteTitle": "Create a Route",
   "tripInfoStep": "Trip Info",
@@ -27,6 +80,7 @@
   "submitRoute": "SUBMIT ROUTE",
   "nextButton": "NEXT",
   "backButton": "BACK",
+  "editButton": "Edit",
   "routeCreatedSuccess": "Route created successfully!",
   "backToHome": "Back to Home",
   "failedToCreateRoute": "Failed to create route: {error}",
@@ -37,10 +91,69 @@
   },
   "successTitle": "Success",
 
+  "routeCreationStepIndicator": "STEP {step} OF {total}",
+  "@routeCreationStepIndicator": {
+    "placeholders": {
+      "step": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "routeCreationNameTitle": "What should we call this trip?",
+  "routeCreationDatesTitle": "When do you want to travel?",
+  "routeCreationDatesSubtitle": "Dates can change later.",
+  "routeCreationStartDateLabel": "Departure",
+  "routeCreationEndDateLabel": "Return",
+  "routeCreationNightsCount": "{nights} nights",
+  "@routeCreationNightsCount": {
+    "placeholders": {
+      "nights": { "type": "int" }
+    }
+  },
+  "routeCreationDatesCoherent": "consistent dates",
+  "routeCreationDatesIncoherent": "Return must be after departure.",
+  "routeCreationWeekendShortcut": "weekend",
+  "routeCreationWeekShortcut": "1 week",
+  "routeCreationFlexibleShortcut": "still flexible",
+  "routeCreationLocationsTitle": "Where are you headed?",
+  "routeCreationInterestsTitle": "What do you want to experience there?",
+  "routeCreationInterestNameLabel": "Interest",
+  "routeCreationInterestDescriptionLabel": "Description (optional)",
+  "routeCreationAddInterestButton": "Add",
+  "routeCreationObservationsLabel": "Observations (optional)",
+  "routeCreationObservationsHint": "Anything you'd like your agent to know? You won't be able to edit this later.",
+  "routeCreationReviewHeader": "REVIEW",
+  "routeCreationReviewTitle": "Confirm your route",
+  "routeCreationNameBlockLabel": "NAME",
+  "routeCreationInterestsBlockLabel": "{count} INTERESTS",
+  "@routeCreationInterestsBlockLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "routeCreationObservationsBlockLabel": "OBSERVATIONS",
+  "routeCreationSubmitCta": "Send to my agent",
+
+  "routeCreationParticipantsTitle": "Who's traveling?",
+  "routeCreationParticipantsSubtitle": "You're already on the list — add anyone else joining.",
+  "routeCreationParticipantNameLabel": "Name",
+  "routeCreationParticipantAgeLabel": "Age",
+  "routeCreationParticipantSexLabel": "Sex",
+  "routeCreationParticipantSexMale": "Male",
+  "routeCreationParticipantSexFemale": "Female",
+  "routeCreationParticipantSexOther": "Other",
+  "routeCreationParticipantYouTag": "You",
+  "routeCreationAddParticipantButton": "Add",
+  "routeCreationParticipantsBlockLabel": "{count, plural, one{1 PARTICIPANT} other{{count} PARTICIPANTS}}",
+  "@routeCreationParticipantsBlockLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
   "visualizationTitle": "My Travels",
   "noTravelsYet": "No travels yet.",
   "itineraryLabel": "Itinerary",
-  "stepsCount": "{count} steps",
+  "stepsCount": "{count, plural, one{1 step} other{{count} steps}}",
   "@stepsCount": {
     "placeholders": {
       "count": { "type": "int" }
@@ -49,11 +162,232 @@
   "noItinerary": "No itinerary",
   "routeLabel": "Route",
 
+  "hubTitle": "MY TRIP",
+  "hubAwaitingAgentTitle": "Your agent is preparing your itinerary",
+  "hubWhatYouAskedLabel": "WHAT YOU ASKED FOR",
+  "hubEditRouteLink": "edit route",
+  "hubInterestsCount": "{count, plural, one{1 interest} other{{count} interests}}",
+  "@hubInterestsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "hubNextStepLabel": "NEXT STEP",
+  "hubInDaysCount": "{days, plural, one{in 1 day} other{in {days} days}}",
+  "@hubInDaysCount": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "hubToday": "today",
+  "hubViewDetailsLink": "View details",
+  "hubStepsLabel": "STEPS",
+  "hubNightsLabel": "NIGHTS",
+  "hubRouteSummaryLabel": "ROUTE SUMMARY",
+  "hubOpenFullItineraryButton": "Open full itinerary",
+  "hubComingSoon": "Coming soon.",
+  "hubEmptyTitle": "No trip selected",
+  "hubEmptyMessage": "Select a trip from Home to see its itinerary.",
+  "hubGoToHomeCta": "Go to Home",
+  "travelNotFoundTitle": "Trip not found",
+  "travelNotFoundMessage": "This trip couldn't be found. It may have been removed.",
+
+  "todayDayProgress": "Day {day} of {total}",
+  "@todayDayProgress": {
+    "placeholders": {
+      "day": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "todayInProgressLabel": "Trip in progress",
+  "todayStartsIn": "Starts in {duration}",
+  "@todayStartsIn": {
+    "placeholders": {
+      "duration": { "type": "String" }
+    }
+  },
+  "todayHappeningNow": "Happening now",
+  "todayAddressLabel": "Address",
+  "todayViewStepCta": "View step",
+  "todayAfterThatLabel": "AFTER THAT",
+
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "mark all read",
+  "notificationsEmptyMessage": "No notifications yet.",
+  "notificationItineraryPublished": "Your itinerary was published",
+  "notificationItineraryChanged": "Your itinerary was updated",
+  "notificationViewTripLink": "View trip",
+  "notificationOpenTripError": "Could not open this trip.",
+  "pushNotificationTitle": "Compass",
+
+  "editRouteTitle": "Edit my route",
+  "editRouteSaveButton": "SAVE",
+  "editRoutePublishedWarning": "Your itinerary has already been built. Changing the route won't change its steps — your agent will be notified to review it.",
+  "editRouteChangedLabel": "changed",
+  "editRouteUndoLink": "undo",
+  "editRouteRemoveInterestTooltip": "Remove",
+  "editRoutePendingChangesCount": "{count, plural, one{1 PENDING CHANGE} other{{count} PENDING CHANGES}}",
+  "@editRoutePendingChangesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "editRouteDiffDeparture": "departure {oldDate} → {newDate}",
+  "@editRouteDiffDeparture": {
+    "placeholders": {
+      "oldDate": { "type": "String" },
+      "newDate": { "type": "String" }
+    }
+  },
+  "editRouteDiffReturn": "return {oldDate} → {newDate}",
+  "@editRouteDiffReturn": {
+    "placeholders": {
+      "oldDate": { "type": "String" },
+      "newDate": { "type": "String" }
+    }
+  },
+  "editRouteDiffOrigin": "origin {oldValue} → {newValue}",
+  "@editRouteDiffOrigin": {
+    "placeholders": {
+      "oldValue": { "type": "String" },
+      "newValue": { "type": "String" }
+    }
+  },
+  "editRouteDiffDestination": "destination {oldValue} → {newValue}",
+  "@editRouteDiffDestination": {
+    "placeholders": {
+      "oldValue": { "type": "String" },
+      "newValue": { "type": "String" }
+    }
+  },
+  "editRouteDiffInterestsAdded": "{count, plural, one{1 interest added} other{{count} interests added}}",
+  "@editRouteDiffInterestsAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "editRouteDiffInterestsRemoved": "{count, plural, one{1 interest removed} other{{count} interests removed}}",
+  "@editRouteDiffInterestsRemoved": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "editRouteDiffParticipantsAdded": "{count, plural, one{1 participant added} other{{count} participants added}}",
+  "@editRouteDiffParticipantsAdded": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "editRouteDiffParticipantsRemoved": "{count, plural, one{1 participant removed} other{{count} participants removed}}",
+  "@editRouteDiffParticipantsRemoved": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "editRouteDiffParticipantsUpdated": "participant details updated",
+  "participantsSectionLabel": "Participants",
+  "participantAvatarFieldLabel": "Character",
+  "participantAvatarRandomHint": "randomly picked, tap to change",
+  "participantAvatarOptionSemantics": "Character {index}",
+  "@participantAvatarOptionSemantics": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "changeParticipantAvatarTooltip": "Change character",
+  "editRouteSubmitCta": "Send changes",
+  "editRouteSubmitError": "Failed to update route: {error}",
+  "@editRouteSubmitError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "editRouteUpdateSuccess": "Route updated successfully!",
+
+  "timelineDayLabel": "Day {dayNumber}",
+  "@timelineDayLabel": {
+    "placeholders": {
+      "dayNumber": { "type": "int" }
+    }
+  },
+  "timelineNoStepsForDay": "No steps this day",
+  "timelineFreeTimeUntil": "Free time · no step until {until}",
+  "@timelineFreeTimeUntil": {
+    "placeholders": {
+      "until": { "type": "String" }
+    }
+  },
+  "timelineTomorrow": "tomorrow",
+  "timelinePreviousDay": "Previous day",
+  "timelineNextDay": "Next day",
+  "timelineRentalCarLabel": "Rental car",
+
+  "stepDetailTypeStop": "Stop",
+  "stepDetailTypeHosting": "Hosting",
+  "stepDetailTypeTravelSegment": "Travel segment",
+  "stepDetailTypePlaceholder": "Placeholder",
+  "stepDetailSubtypeAirplane": "Airplane",
+  "stepDetailSubtypeBus": "Bus",
+  "stepDetailName": "Name",
+  "stepDetailDescription": "Description",
+  "stepDetailExperiences": "Experiences",
+  "stepDetailAddress": "Address",
+  "stepDetailCheckIn": "Check-in",
+  "stepDetailCheckOut": "Check-out",
+  "stepDetailOrigin": "Origin",
+  "stepDetailDestination": "Destination",
+  "stepDetailFlight": "Flight",
+  "stepDetailDate": "Date",
+  "stepDetailGate": "Gate",
+  "stepDetailAirports": "Airports",
+  "stepDetailBusLine": "Bus",
+  "stepDetailBusStation": "Bus station",
+  "stepDetailDepartureTime": "Departure",
+  "stepDetailModel": "Model",
+  "stepDetailLicensePlate": "License plate",
+  "stepDetailRentalCompany": "Rental company",
+  "stepDetailPickUp": "Pick-up",
+  "stepDetailDropOff": "Drop-off",
+
   "accountTitle": "My Account",
-  "nameLabel": "Name",
-  "emailLabel": "Email",
-  "phoneLabel": "Phone",
-  "saveChanges": "SAVE CHANGES",
   "logoutButton": "LOGOUT",
-  "notAuthenticated": "Not authenticated."
+  "notAuthenticated": "Not authenticated.",
+  "accountAgentBlockLabel": "MY AGENT",
+  "accountPersonalDataMenu": "Personal data",
+  "accountNotificationsMenu": "Notifications",
+  "accountHelpMenu": "Help",
+  "accountDarkModeLabel": "Dark Mode",
+  "accountLanguageLabel": "Language ({code})",
+  "@accountLanguageLabel": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "comingSoonMessage": "Coming soon.",
+
+  "personalDataTitle": "Personal data",
+  "personalDataNameLabel": "Name",
+  "personalDataPhoneLabel": "Phone",
+  "personalDataAgeLabel": "Age",
+  "personalDataGenderLabel": "Gender",
+  "personalDataCpfLabel": "CPF",
+  "personalDataEmailLabel": "E-mail",
+  "personalDataSaveButton": "Save",
+  "personalDataSaveSuccessMessage": "Data saved successfully.",
+  "personalDataResetPasswordButton": "Reset password",
+  "personalDataResetPasswordConfirmTitle": "Reset password?",
+  "personalDataResetPasswordConfirmMessage": "Your password will be reset to the default password. You'll need it to sign in again.",
+  "personalDataResetPasswordSuccessMessage": "Password reset successfully.",
+  "personalDataGenericErrorMessage": "Something went wrong. Please try again.",
+  "maleGenderLabel": "Male",
+  "femaleGenderLabel": "Female",
+  "otherGenderLabel": "Other",
+
+  "travelStatusRouteCreated": "Awaiting agent",
+  "travelStatusItineraryCreated": "Itinerary published",
+  "travelStatusTravelStarted": "In progress",
+  "travelStatusTravelFinished": "Completed",
+
+  "placesAutocompleteNoResults": "No places found",
+  "placesAutocompleteUnavailable": "Search unavailable — free text accepted"
 }

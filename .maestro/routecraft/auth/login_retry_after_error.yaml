@@ -1,0 +1,20 @@
+appId: com.example.routecraft_app
+---
+- launchApp:
+    clearState: true
+- clearKeychain
+- tapOn: "Email"
+- eraseText
+- inputText: "joao.teste@teste.com"
+- tapOn: "Password"
+- eraseText
+- inputText: "senhaErrada999"
+- tapOn: "LOGIN"
+- assertVisible: "E-mail ou senha incorretos."
+- tapOn: "Password"
+- eraseText
+- inputText: "senha123"
+- tapOn: "LOGIN"
+- assertNotVisible: "Welcome back"
+- assertVisible: "My Travels"
+- takeScreenshot: login_retry_after_error

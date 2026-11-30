@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:travel_matrix/app/global_controllers/auth_controller.dart';
 import 'package:travel_matrix/app/router/app_routes.dart';
-import 'package:travel_matrix/core/services/auth_storage_service.dart';
-import 'package:travel_matrix/core/services/compass_service/compass_service.dart';
 import 'package:travel_matrix/features/travels/data/dtos/itinerary_step_dto.dart';
 import 'package:travel_matrix/features/travels/presentation/controllers/build/itinerary_build_controller.dart';
 import 'package:travel_matrix/features/travels/presentation/controllers/editor/itinerary_editor_controller.dart';
@@ -11,6 +10,7 @@ import 'package:travel_matrix/features/travels/presentation/controllers/update/i
 import 'package:travel_matrix/features/travels/presentation/widgets/build/itinerary/panels/interest_points_panel.dart';
 import 'package:travel_matrix/features/travels/presentation/widgets/build/itinerary/panels/steps_builder_panel.dart';
 import 'package:travel_matrix/features/travels/presentation/widgets/build/itinerary/panels/steps_list_panel.dart';
+import 'package:travel_matrix/l10n/app_localizations.dart';
 
 import '../../../data/repository_impl/itinerary_repository_impl.dart';
 import '../../../domain/repository/itinerary_repository.dart';
@@ -37,6 +37,7 @@ class ItineraryBuildPage extends StatelessWidget {
     super.key,
     required this.itineraryBuildModel,
     required this.travelId,
+    this.itineraryRepository,
   });
 
   /// Constructor build model class for [ItineraryBuildPage]
@@ -44,6 +45,9 @@ class ItineraryBuildPage extends StatelessWidget {
 
   /// travel id for creating the itinerary
   final String travelId;
+
+  /// Overrides the default [ItineraryRepositoryImpl]. Exposed for widget tests.
+  final ItineraryRepository? itineraryRepository;
 
   /// True when editing an existing itinerary.
   bool get isEditMode => itineraryBuildModel.hasExistingItinerary;
@@ -53,7 +57,9 @@ class ItineraryBuildPage extends StatelessWidget {
     return MultiProvider(
       providers: [
         // ItineraryRepository dependency injection
-        Provider<ItineraryRepository>(create: (_) => ItineraryRepositoryImpl()),
+        Provider<ItineraryRepository>(
+          create: (_) => itineraryRepository ?? ItineraryRepositoryImpl(),
+        ),
 
         // CrudItinerary use cases dependency injection
         ProxyProvider<ItineraryRepository, CrudItinerary>(
@@ -71,6 +77,7 @@ class ItineraryBuildPage extends StatelessWidget {
                   ]
                 : null,
             interestPoints: itineraryBuildModel.interestsPoints,
+            l10n: AppLocalizations.of(context)!,
           ),
         ),
 
@@ -83,7 +90,12 @@ class ItineraryBuildPage extends StatelessWidget {
             update: (_, crud, controller) => controller!,
           )
         else
-          ChangeNotifierProvider(create: (_) => CreateItineraryController()),
+          ChangeNotifierProxyProvider<CrudItinerary, CreateItineraryController>(
+            create: (context) => CreateItineraryController(
+              crudItinerary: context.read<CrudItinerary>(),
+            ),
+            update: (_, crud, controller) => controller!,
+          ),
       ],
       child: _ItineraryBuildView(
         travelId: travelId,
@@ -109,22 +121,8 @@ class _ItineraryBuildView extends StatelessWidget {
   final ItineraryBuildModel buildModel;
   final bool isEditMode;
 
-  Future<String> _resolveAgentName() async {
-    final token = await AuthStorageService.instance.getToken();
-    if (token == null) return '';
-
-    final response = await CompassService.instance.getUser(token);
-    if (response['status'] != 'success') return '';
-
-    final data = response['data'];
-    if (data is Map<String, dynamic>) {
-      return data['name']?.toString() ?? data['email']?.toString() ?? '';
-    }
-
-    return '';
-  }
-
   Future<void> _saveItinerary(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final editor = context.read<ItineraryEditorController>();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
@@ -134,7 +132,7 @@ class _ItineraryBuildView extends StatelessWidget {
     final createController = isEditMode
         ? null
         : context.read<CreateItineraryController>();
-    final agentName = await _resolveAgentName();
+    final agentName = context.read<AuthController>().agentDisplayName;
 
     final itineraryData = {
       if (buildModel.itineraryId != null)
@@ -171,7 +169,7 @@ class _ItineraryBuildView extends StatelessWidget {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            isEditMode ? 'Itinerary updated.' : 'Itinerary created.',
+            isEditMode ? l10n.itineraryUpdatedSuccess : l10n.itineraryCreatedSuccess,
           ),
         ),
       );
@@ -181,13 +179,14 @@ class _ItineraryBuildView extends StatelessWidget {
       );
     } else {
       messenger.showSnackBar(
-        SnackBar(content: Text(error ?? 'Could not save itinerary.')),
+        SnackBar(content: Text(error ?? l10n.couldNotSaveItinerary)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final editor = context.watch<ItineraryEditorController>();
     final steps = editor.stepsBuildModel;
     final selectedIndex = editor.selectedStepIndex;
@@ -198,7 +197,7 @@ class _ItineraryBuildView extends StatelessWidget {
     return Scaffold(
       /// TODO: CREATE AN APP BAR ON A SEPARATED FILE
       appBar: AppBar(
-        title: const Text('Build Itinerary'),
+        title: Text(l10n.buildItineraryTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -224,7 +223,7 @@ class _ItineraryBuildView extends StatelessWidget {
                       ),
                     )
                   : const Icon(Icons.check),
-              label: Text(isEditMode ? 'Update' : 'Save'),
+              label: Text(isEditMode ? l10n.updateButton : l10n.saveButton),
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
@@ -268,9 +267,7 @@ class _ItineraryBuildView extends StatelessWidget {
               final success = editor.reorderSteps(oldIndex, newIndex);
               if (!success) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Cannot move this step to that position.'),
-                  ),
+                  SnackBar(content: Text(l10n.cannotMoveStep)),
                 );
               }
             },
@@ -278,7 +275,7 @@ class _ItineraryBuildView extends StatelessWidget {
               final success = editor.deleteStep(index);
               if (!success) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Cannot delete this step.')),
+                  SnackBar(content: Text(l10n.cannotDeleteStepMessage)),
                 );
               }
             },

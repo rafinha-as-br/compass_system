@@ -1,6 +1,12 @@
 import 'package:travel_matrix/core/services/compass_service/clients/auth_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/company_api_client.dart';
 import 'package:travel_matrix/core/services/compass_service/clients/dashboard_api_client.dart';
 import 'package:travel_matrix/core/services/compass_service/clients/itinerary_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/notification_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/participants_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/places_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/push_target_api_client.dart';
+import 'package:travel_matrix/core/services/compass_service/clients/route_api_client.dart';
 import 'package:travel_matrix/core/services/compass_service/clients/travel_api_client.dart';
 import 'package:travel_matrix/core/services/compass_service/clients/user_api_client.dart';
 import 'package:travel_matrix/core/services/compass_service/api_exception.dart';
@@ -30,8 +36,14 @@ class CompassService {
     await AuthApiClient.init();
     await UserApiClient.init();
     await TravelApiClient.init();
+    await RouteApiClient.init();
+    await ParticipantsApiClient.init();
     await ItineraryApiClient.init();
     await DashboardApiClient.init();
+    await PlacesApiClient.init();
+    await NotificationApiClient.init();
+    await PushTargetApiClient.init();
+    await CompanyApiClient.init();
     _instance = CompassService._();
     return _instance!;
   }
@@ -52,6 +64,41 @@ class CompassService {
       return {'status': 'error', 'data': null, 'message': e.message};
     } catch (e) {
       return {'status': 'error', 'data': null, 'message': e.toString()};
+    }
+  }
+
+  /// Requests a password reset email. Backend always responds with a
+  /// generic success message, regardless of whether the e-mail exists.
+  Future<Map<String, dynamic>> requestPasswordReset(String email) async {
+    try {
+      return await _authApiClient.requestPasswordReset(email);
+    } on ApiException catch (e) {
+      return {'status': 'error', 'data': null, 'message': e.message};
+    }
+  }
+
+  /// Resets the password using the token received by e-mail (self-service
+  /// flow). Not to be confused with the admin-initiated [resetPassword]
+  /// below, which resets a client's password to a fixed default.
+  Future<Map<String, dynamic>> resetPasswordWithToken(String token, String newPassword) async {
+    try {
+      return await _authApiClient.resetPassword(token, newPassword);
+    } on ApiException catch (e) {
+      return {'status': 'error', 'data': null, 'message': e.message};
+    }
+  }
+
+  /// Changes the authenticated agent's password. Returns {status, data, message};
+  /// a wrong current password comes back as status 'error' with the backend message.
+  Future<Map<String, dynamic>> changePassword(
+    String token,
+    String currentPassword,
+    String newPassword,
+  ) async {
+    try {
+      return await _authApiClient.changePassword(token, currentPassword, newPassword);
+    } on ApiException catch (e) {
+      return {'status': 'error', 'data': null, 'message': e.message};
     }
   }
 

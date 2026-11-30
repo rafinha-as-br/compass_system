@@ -1,0 +1,18 @@
+appId: com.example.routecraft_app
+---
+- launchApp:
+    clearState: true
+- clearKeychain
+- tapOn: "Email"
+- eraseText
+- inputText: "joao.teste@teste.com"
+- tapOn: "Password"
+- eraseText
+- inputText: "senha123"
+- tapOn: "LOGIN"
+- assertVisible: "My Travels"
+- launchApp:
+    clearState: false
+- assertVisible: "My Travels"
+- assertNotVisible: "Welcome back"
+- takeScreenshot: session_persists_on_restart

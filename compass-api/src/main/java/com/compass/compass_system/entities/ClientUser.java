@@ -1,9 +1,15 @@
 package com.compass.compass_system.entities;
 
+import com.compass.compass_system.company.Company;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+import java.time.Instant;
 
 @Entity
 public class ClientUser {
@@ -21,7 +27,19 @@ public class ClientUser {
     private String password;
     private boolean isActive = true;
     private String deactivationReason;
-    
+
+    // Tokens emitidos antes deste instante são rejeitados pelo
+    // JwtAuthenticationFilter — é o que dá efeito real ao force-logout
+    // (JWT é stateless, então isso é a única forma de invalidar uma sessão
+    // já emitida antes do seu vencimento natural).
+    private Instant sessionInvalidatedAt;
+
+    // Empresa do agente que cadastrou o cliente; o cliente pertence a uma única
+    // empresa. EAGER, como em AgentUser: é lida a cada requisição autenticada.
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
     public ClientUser() {
     }
 
@@ -104,5 +122,21 @@ public class ClientUser {
 
     public void setDeactivationReason(String deactivationReason) {
         this.deactivationReason = deactivationReason;
+    }
+
+    public Instant getSessionInvalidatedAt() {
+        return sessionInvalidatedAt;
+    }
+
+    public void setSessionInvalidatedAt(Instant sessionInvalidatedAt) {
+        this.sessionInvalidatedAt = sessionInvalidatedAt;
+    }
+
+    public Company getCompany() {
+        return company;
+    }
+
+    public void setCompany(Company company) {
+        this.company = company;
     }
 }

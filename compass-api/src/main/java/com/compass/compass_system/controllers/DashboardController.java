@@ -1,6 +1,6 @@
 package com.compass.compass_system.controllers;
 
-import com.compass.compass_system.entities.ClientUser;
+import com.compass.compass_system.company.CompanyScope;
 import com.compass.compass_system.repositories.ClientUserRepository;
 import com.compass.compass_system.travel.Travel;
 import com.compass.compass_system.travel.TravelRepository;
@@ -26,35 +26,26 @@ public class DashboardController {
     @Autowired
     private ClientUserRepository clientRepository;
 
+    @Autowired
+    private CompanyScope companyScope;
+
     // ─── GET /dashboard/stats ──────────────────────────────────────────────────
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Object>> getDashboardStats() {
-        long totalTravels = travelRepository.count();
-        long completedItineraries = travelRepository.countByItineraryIsNotNull();
+        Long companyId = companyScope.currentCompanyId();
+        long totalTravels = travelRepository.countByCompany_Id(companyId);
+        long completedItineraries = travelRepository.countByCompany_IdAndItineraryIsNotNull(companyId);
         long pendingItineraries = totalTravels - completedItineraries;
-        long activeClients = clientRepository.countByIsActiveTrue();
+        long activeClients = clientRepository.countByCompany_IdAndIsActiveTrue(companyId);
 
         // Recent travels (last 10)
-        List<Travel> allTravels = travelRepository.findAll();
+        List<Travel> allTravels = travelRepository.findByCompany_Id(companyId);
         List<Travel> recentTravels = allTravels.stream()
                 .sorted((a, b) -> {
                     // Sort by id descending as a proxy for creation order
                     return b.getId().compareTo(a.getId());
                 })
                 .limit(10)
-                .collect(Collectors.toList());
-
-        // Active clients list
-        List<ClientUser> activeClientsList = clientRepository.findByIsActiveTrue();
-        List<Map<String, Object>> clientMaps = activeClientsList.stream()
-                .map(client -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("id", String.valueOf(client.getId()));
-                    m.put("name", client.getName());
-                    m.put("email", client.getEmail());
-                    m.put("phoneNumber", client.getPhone());
-                    return m;
-                })
                 .collect(Collectors.toList());
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -66,7 +57,6 @@ public class DashboardController {
         data.put("pendingItineraries", (int) pendingItineraries);
         data.put("activeClients", (int) activeClients);
         data.put("recentTravels", recentTravels);
-        data.put("activeClientsList", clientMaps);
 
         response.put("data", data);
         response.put("message", null);
