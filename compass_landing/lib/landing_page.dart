@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 const _purple = Color(0xFF4B0082);
 const _purpleDark = Color(0xFF380062);
@@ -24,9 +23,6 @@ TextStyle _inter(double size, Color color,
         {FontWeight w = FontWeight.w400, double? height}) =>
     GoogleFonts.inter(
         fontSize: size, fontWeight: w, color: color, height: height);
-
-const _mailto =
-    'mailto:contato@compasssystem.com?subject=Tenho%20interesse%20no%20Compass%20System';
 
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
@@ -174,13 +170,10 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _Button extends StatelessWidget {
-  const _Button(this.label, this.onTap,
-      {this.filled = true, this.fontSize = 14, this.pad = const [26, 13]});
+  const _Button(this.label, this.onTap, {this.filled = true});
   final String label;
   final VoidCallback onTap;
   final bool filled;
-  final double fontSize;
-  final List<double> pad;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +182,7 @@ class _Button extends StatelessWidget {
       onTap: onTap,
       borderRadius: radius,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: pad[0], vertical: pad[1]),
+        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 13),
         decoration: BoxDecoration(
           color: filled ? _gold : null,
           borderRadius: radius,
@@ -198,7 +191,7 @@ class _Button extends StatelessWidget {
               : Border.all(color: Colors.white.withValues(alpha: .35), width: 1.5),
         ),
         child: Text(label,
-            style: _inter(fontSize, filled ? _ink : Colors.white,
+            style: _inter(14, filled ? _ink : Colors.white,
                 w: FontWeight.w600)),
       ),
     );
@@ -863,11 +856,43 @@ class _HowItWorks extends StatelessWidget {
   }
 }
 
-class _Cta extends StatelessWidget {
+class _Cta extends StatefulWidget {
   const _Cta();
 
   @override
+  State<_Cta> createState() => _CtaState();
+}
+
+class _CtaState extends State<_Cta> with SingleTickerProviderStateMixin {
+  // a "agulha" da bússola oscila devagar até achar a direção
+  late final _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2400))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final t = CurvedAnimation(parent: _c, curve: Curves.easeInOut);
+    Widget product(String icon, String label) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(40),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Image.asset(icon, width: 24, height: 24),
+            const SizedBox(width: 10),
+            Flexible(
+                child: Text(label,
+                    style: _inter(14, _ink, w: FontWeight.w600))),
+          ]),
+        );
+
     return Stack(
       children: [
         Positioned.fill(
@@ -887,6 +912,29 @@ class _Cta extends StatelessWidget {
           vPad: const [64, 10, 100],
           child: Column(
             children: [
+              AnimatedBuilder(
+                animation: t,
+                builder: (_, child) => Container(
+                  width: 96,
+                  height: 96,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                          color: _gold.withValues(alpha: .15 + .25 * t.value),
+                          blurRadius: 24 + 28 * t.value,
+                          spreadRadius: 2 + 6 * t.value)
+                    ],
+                  ),
+                  child: Transform.rotate(
+                      angle: (t.value - .5) * .9, child: child),
+                ),
+                child: Image.asset('assets/logo-symbol.png',
+                    width: 56, height: 56),
+              ),
+              const SizedBox(height: 28),
               Text('Leve sua agência para uma nova direção.',
                   textAlign: TextAlign.center,
                   style: _poppins(
@@ -899,10 +947,18 @@ class _Cta extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: _inter(15, _lavender, height: 1.65)),
               ),
-              const SizedBox(height: 28),
-              _Button('Tenho interesse no Compass System',
-                  () => launchUrl(Uri.parse(_mailto)),
-                  fontSize: 14.5, pad: const [30, 14]),
+              const SizedBox(height: 32),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 14,
+                runSpacing: 12,
+                children: [
+                  product('assets/icon-travelmatrix.png',
+                      'Travel Matrix — para agências'),
+                  product('assets/logo-symbol.png',
+                      'RouteCraft — para viajantes'),
+                ],
+              ),
             ],
           ),
         ),

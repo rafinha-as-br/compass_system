@@ -11,7 +11,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       await tester.pumpWidget(const CompassLandingApp());
       await tester.pump();
-      expect(find.text('Tenho interesse no Compass System'), findsOneWidget);
+      expect(find.text('Leve sua agência para uma nova direção.'), findsOneWidget);
     }
     addTearDown(tester.view.reset);
   });
