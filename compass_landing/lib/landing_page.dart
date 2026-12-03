@@ -228,22 +228,21 @@ class _AutoGrid extends StatelessWidget {
       });
 }
 
-/// Espaço reservado para captura de tela (`image-slot` do design).
+/// Captura de tela do app (`image-slot` do design), em `assets/screens/`.
 class _ImageSlot extends StatelessWidget {
-  const _ImageSlot(this.placeholder, this.aspectRatio);
-  final String placeholder;
+  const _ImageSlot(this.label, this.aspectRatio, this.asset);
+  final String label, asset;
   final double aspectRatio;
 
   @override
   Widget build(BuildContext context) => AspectRatio(
         aspectRatio: aspectRatio,
-        child: Container(
-          color: const Color(0xFFF1F3F5),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.all(12),
-          child: Text(placeholder,
-              textAlign: TextAlign.center,
-              style: _inter(11, _slate, height: 1.4)),
+        child: Image.asset(
+          'assets/screens/$asset',
+          semanticLabel: label,
+          fit: BoxFit.cover,
+          alignment: Alignment.topCenter,
+          filterQuality: FilterQuality.medium,
         ),
       );
 }
@@ -491,7 +490,8 @@ class _Hero extends StatelessWidget {
                         child: _BrowserFrame(
                           const _ImageSlot(
                               'Travel Matrix — captura da plataforma web',
-                              16 / 10),
+                              16 / 10,
+                              'tm-dashboard.png'),
                           barHeight: 30,
                           dot: 8,
                           shadow: [_shadow(.55, 30, 70, -20)],
@@ -502,7 +502,8 @@ class _Hero extends StatelessWidget {
                         bottom: -_clamp(context, 40, 8, 70),
                         right: stageW / 2 - phoneOffset,
                         child: _PhoneFrame(
-                          const _ImageSlot('RouteCraft — captura do app', 9 / 18),
+                          const _ImageSlot('RouteCraft — captura do app', 9 / 18,
+                              'rc-viagens.png'),
                           width: phoneW,
                           shadow: [_shadow(.6, 24, 50, -16)],
                         ),
@@ -648,7 +649,8 @@ class _Solutions extends StatelessWidget {
               'Travel Matrix',
               'Gerenciamento profissional de viagens, clientes e itinerários — a central de operação da agência.',
               const _BrowserFrame(
-                  _ImageSlot('Travel Matrix — visão geral da viagem', 16 / 10),
+                  _ImageSlot('Travel Matrix — visão geral da viagem', 16 / 10,
+                      'tm-viagem.png'),
                   radius: 10),
             ),
             card(
@@ -659,7 +661,8 @@ class _Solutions extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 10, bottom: 4),
                   child: _PhoneFrame(
-                    const _ImageSlot('RouteCraft — tela do viajante', 9 / 18),
+                    const _ImageSlot('RouteCraft — tela do viajante', 9 / 18,
+                        'rc-roteiro.png'),
                     width: 140,
                     radius: 20,
                     innerRadius: 14,
@@ -687,10 +690,10 @@ class _Features extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget browser(String placeholder) => _BrowserFrame(
-        _ImageSlot(placeholder, 16 / 10));
-    Widget phone(String placeholder) => Center(
-          child: _PhoneFrame(_ImageSlot(placeholder, 9 / 18),
+    Widget browser(String label, String asset) =>
+        _BrowserFrame(_ImageSlot(label, 16 / 10, asset));
+    Widget phone(String label, String asset) => Center(
+          child: _PhoneFrame(_ImageSlot(label, 9 / 18, asset),
               width: 170, shadow: [_shadow(.3, 18, 40, -16)]),
         );
 
@@ -708,7 +711,7 @@ class _Features extends StatelessWidget {
             title: 'Monte o roteiro completo, etapa por etapa.',
             body:
                 'Organize paradas, hospedagens e deslocamentos em uma linha do tempo clara, da primeira à última etapa da viagem.',
-            visual: browser('Criação de itinerário — Travel Matrix'),
+            visual: browser('Criação de itinerário — Travel Matrix', 'tm-itinerario.png'),
             visualFirst: true,
           ),
           SizedBox(height: gap),
@@ -717,7 +720,7 @@ class _Features extends StatelessWidget {
             title: 'Toda a operação da agência, em um só lugar.',
             body:
                 'Acompanhe clientes, viagens ativas e o status de cada uma sem alternar entre planilhas e conversas.',
-            visual: browser('Gerenciamento de clientes — Travel Matrix'),
+            visual: browser('Gerenciamento de clientes — Travel Matrix', 'tm-clientes.png'),
             visualFirst: false,
           ),
           SizedBox(height: gap),
@@ -726,7 +729,7 @@ class _Features extends StatelessWidget {
             title: 'O viajante monta a própria rota.',
             body:
                 'Destinos e pontos de interesse organizados diretamente pelo aplicativo, prontos para compartilhar com a agência.',
-            visual: phone('Planejamento de rota — RouteCraft'),
+            visual: phone('Planejamento de rota — RouteCraft', 'rc-planejar.png'),
             visualFirst: true,
             phone: true,
           ),
@@ -736,7 +739,7 @@ class _Features extends StatelessWidget {
             title: 'A viagem inteira, na palma da mão.',
             body:
                 'Etapas, horários e atividades sempre à mão, do planejamento ao último dia da viagem.',
-            visual: phone('Acompanhamento de itinerário — RouteCraft'),
+            visual: phone('Acompanhamento de itinerário — RouteCraft', 'rc-acompanhar.png'),
             visualFirst: false,
             phone: true,
           ),
