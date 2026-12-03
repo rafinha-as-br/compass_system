@@ -369,7 +369,7 @@ class _Nav extends StatelessWidget {
         spacing: 16,
         runSpacing: 10,
         children: [
-          Image.asset('assets/logo-lockup.png', height: 28),
+          Image.asset('assets/logo-lockup.png', height: 52),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: _clamp(context, 10, 3, 28),
